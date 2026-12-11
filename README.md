@@ -7,13 +7,11 @@
 
 A magic mirror display for Home Assistant.
 
-<img src="./resources/hamm_preview.png" width="620" alt="The mirror showing time, weather, a camera, calendar, departures and plants">
+<img src="./resources/hamm_admin.png" width="820" alt="The control panel: rows of cards on the left, a live preview of the mirror on the right">
 
 </div>
 
 HAMM shows your [Home Assistant](https://home-assistant.io) entities as cards. You arrange them from a web panel at `/admin`, reachable from anything on your network.
-
-<img src="./resources/hamm_admin.png" width="820" alt="The control panel: rows of cards on the left, a live preview of the mirror on the right">
 
 It's a SvelteKit app with a small Node server that holds the Home Assistant connection and stores your layout in SQLite, wrapped in an Electron kiosk.
 
