@@ -1,0 +1,1 @@
+ALTER TABLE `settings` ADD `command_token` text DEFAULT '' NOT NULL;

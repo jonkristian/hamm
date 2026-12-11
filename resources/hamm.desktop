@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=HAMM
+Comment=Home Assistant Magic Mirror
+Exec=/usr/bin/hamm
+Terminal=false
+X-GNOME-Autostart-enabled=true

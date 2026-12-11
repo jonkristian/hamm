@@ -1,0 +1,61 @@
+name: Build arm64 .deb
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    # Native arm64 runner (no emulation), but inside a Debian bookworm container:
+    # the native module links against the build image's glibc/libstdc++, and the
+    # runner's own is too new for Pi OS bookworm to load. Older links forward.
+    runs-on: ubuntu-24.04-arm
+    container: node:22-bookworm
+    env:
+      # Electron's V8 headers use attribute ordering that bookworm's gcc 12
+      # rejects outright. V8 is clang-first.
+      CC: clang-16
+      CXX: clang++-16
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install clang
+        run: apt-get update -qq && apt-get install -y -qq clang-16
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type-check
+        run: npm run check
+
+      - name: Test
+        run: npm test
+
+      - name: Build SvelteKit server
+        run: npm run build
+
+      # `npm ci` leaves a Node-ABI prebuild of better-sqlite3 in build/Release, and
+      # @electron/rebuild silently skips any module that already has one — which would
+      # ship a binary the Electron runtime can't load. Clear it so the rebuild is real.
+      - name: Rebuild native deps for Electron's ABI
+        run: npm run native:electron
+
+      - name: Package arm64 .deb
+        run: npx electron-builder --linux deb --arm64 --publish never
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: hamm-deb
+          path: dist/*.deb
+
+      - name: Attach .deb to release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.deb

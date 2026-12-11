@@ -1,0 +1,1 @@
+ALTER TABLE `settings` ADD `go2rtc_url` text DEFAULT '' NOT NULL;

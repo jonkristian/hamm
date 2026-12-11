@@ -1,0 +1,200 @@
+/* ── HAMM design system ───────────────────────────────────────────────────
+   A magic mirror shows only lit pixels through the glass, so the aesthetic is
+   light, editorial typography floating on true black. One typeface (Hanken
+   Grotesk), a warm off-white ink, hairline rules, and a single warm-gold
+   accent against the cooler data colors. Tokens are fluid so the layout
+   scales to whatever display the Pi drives. */
+
+:root {
+	/* Type */
+	--font: 'Hanken Grotesk', system-ui, sans-serif;
+	--w-light: 300;
+	--w-regular: 400;
+	--w-medium: 500;
+	--w-semibold: 600;
+	--w-bold: 700;
+
+	/* Palette — warm neutrals on black, gold accent, cool data hues */
+	--background: #000;
+	--color-primary: hsl(40 14% 93%);
+	--color-secondary: hsl(40 8% 62%);
+	--color-underline: hsl(40 6% 18%);
+	--color-grey: hsl(40 6% 46%);
+
+	--accent: hsl(42 78% 66%);
+	--accent-dim: hsl(42 32% 46%);
+
+	--color-red: hsl(2 78% 70%);
+	/* Louder than --color-red, for the one thing that should catch the eye: a
+	   camera reporting movement. Deep enough to read as blood red, light enough
+	   to survive a two-way mirror taking most of the light — much darker and it
+	   muddies into the black behind it. */
+	--color-alert: hsl(358 80% 52%);
+	--color-blue: hsl(202 68% 70%);
+	--color-green: hsl(146 44% 63%);
+	--color-yellow: hsl(46 88% 68%);
+
+	/* Hero scale — the big single-glance numbers (clock, temperature). One shared
+	   set of three steps so those elements line up by default; a card's Size
+	   option picks the step, medium if unset. */
+	--hero-sm: clamp(2.75rem, 7cqw, 5.5rem);
+	--hero-md: clamp(3.5rem, 9.5cqw, 7.5rem);
+	--hero-lg: clamp(4.5rem, 13cqw, 10rem);
+
+	/* Fluid type scale (min, preferred vw, max) */
+	--header-size-xl: clamp(3.5rem, 7cqw, 6.5rem);
+	--header-size-lg: clamp(2.4rem, 3.6cqw, 3.4rem);
+	--header-size-md: clamp(2.1rem, 3cqw, 3.2rem);
+	--header-size-sm: clamp(1.7rem, 2.5cqw, 2.5rem);
+
+	--text-size-xl: clamp(1.9rem, 3.2cqw, 3rem);
+	--text-size-lg: clamp(1.7rem, 2.9cqw, 2.7rem);
+	--text-size-md: clamp(1.5rem, 2.6cqw, 2.4rem);
+	--text-size-sm: clamp(1.25rem, 2.1cqw, 1.95rem);
+	--text-size-xs: clamp(1.05rem, 1.6cqw, 1.5rem);
+
+	--card-scale: 1;
+
+	/* Editorial micro-label */
+	--label-size: clamp(0.95rem, 1.5cqw, 1.4rem);
+	--label-tracking: 0.16em;
+
+	/* Spacing */
+	--space-xl: 3rem;
+	--space-lg: 2rem;
+	--space-md: 1rem;
+	--space-sm: 0.5rem;
+	--space-xs: 0.25rem;
+
+	--cards-gap: 2.25rem;
+	/* Minimal gutter on the glass — the bezel already frames it. The admin
+	   preview restores a little (MirrorFrame.preview) so content doesn't crash
+	   into its rounded border. */
+	--edge: clamp(0.5rem, 1.4cqw, 1.5rem);
+
+	/* Admin panel surfaces */
+	--panel-bg: hsl(40 6% 7%);
+	--panel-card: hsl(40 5% 11%);
+	--panel-input: hsl(40 5% 14%);
+	--panel-line: hsl(40 5% 22%);
+}
+
+* {
+	margin: 0;
+	box-sizing: border-box;
+}
+
+html {
+	font-size: clamp(15px, 0.4vw + 11px, 19px);
+}
+
+html,
+body {
+	height: 100%;
+}
+
+body {
+	font-family: var(--font);
+	font-weight: var(--w-regular);
+	background: var(--background);
+	color: var(--color-primary);
+	letter-spacing: 0.01em;
+	-webkit-font-smoothing: antialiased;
+	text-rendering: optimizeLegibility;
+	font-feature-settings: 'ss01';
+	overflow: hidden;
+}
+
+/* Tabular figures for anything numeric that should not wobble */
+.tnum {
+	font-variant-numeric: tabular-nums;
+}
+
+/* An editorial section label */
+.label {
+	font-size: var(--label-size);
+	letter-spacing: var(--label-tracking);
+	text-transform: uppercase;
+	color: var(--color-secondary);
+	font-weight: var(--w-semibold);
+}
+
+/* Staggered load animation, applied to the mirror rows in Grid.svelte. */
+@keyframes rise {
+	from {
+		opacity: 0;
+		transform: translateY(14px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+/* ── Mirror typography ────────────────────────────────────────────────────
+   Everything below is scoped to `.mirror` (the wrapper around the mirror
+   page). These sizes are meant to be read from across a room — `p` alone is
+   up to 2.4rem — so they must not reach the admin panel, which is a normal
+   phone/desktop UI rendered by the same root layout. The panel sets its own
+   scale; anything shared lives in the tokens above. */
+
+/* Portrait mirror: scale the hero headings up. */
+@container mirror (orientation: portrait) {
+	.mirror {
+		--header-size-xl: clamp(3.25rem, 9.5cqw, 7rem);
+		--cards-gap: clamp(1.5rem, 3.5cqh, 2.75rem);
+	}
+}
+
+/* Chrome that renders in both contexts reads this; the panel takes its own
+   default. See ConnectionStatus.svelte. */
+.mirror {
+	--status-size: var(--text-size-sm);
+	font-size: clamp(15px, 0.4cqw + 11px, 19px);
+}
+
+/* The three roles every card is built from — what a thing is called, what it
+   says, and what qualifies it. Cards name these rather than picking sizes
+   themselves, so a row of different cards reads as one system.
+   Declared on the card root, not on :root: a var() inside a custom property is
+   substituted where that property is *declared*, so defining these globally
+   would bake in the root's scale of 1 and the Size option would do nothing. */
+.mirror .card {
+	--card-heading: calc(var(--text-size-lg) * var(--card-scale));
+	--card-content: calc(var(--text-size-sm) * var(--card-scale));
+	--card-subtext: calc(var(--text-size-xs) * var(--card-scale));
+}
+
+/* Base typographic roles */
+.mirror h1 {
+	font-size: var(--header-size-xl);
+	font-weight: var(--w-light);
+	letter-spacing: -0.02em;
+	line-height: 1;
+}
+.mirror h2 {
+	font-size: var(--header-size-lg);
+	font-weight: var(--w-light);
+	letter-spacing: -0.01em;
+	line-height: 1.05;
+}
+.mirror h3 {
+	font-size: var(--header-size-md);
+	font-weight: var(--w-regular);
+}
+.mirror h4 {
+	font-size: var(--text-size-xl);
+	font-weight: var(--w-medium);
+}
+.mirror h5 {
+	font-size: var(--text-size-lg);
+	font-weight: var(--w-regular);
+}
+.mirror h6,
+.mirror p,
+.mirror li {
+	font-size: var(--text-size-md);
+}
+.mirror small {
+	font-size: var(--text-size-sm);
+}

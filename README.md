@@ -1,77 +1,71 @@
-# HAMM (Home Assistant Magic Mirror)
+<div align="center">
 
-### Vite + Svelte application bundled with Electron to display [Home Assistant](https://home-assistant.io) entities in a magic mirror like fashion.
+<h1>
+  <img src="./resources/logo.svg" height="30" align="top" alt="">
+  HAMM — Home Assistant Magic Mirror
+</h1>
 
-![image.png](./resources/hamm_preview.png)
+A magic mirror display for Home Assistant.
 
-## Getting started
-### This assumes you have a raspberry pi running with a desktop environment.
-1. Download the [latest release](https://github.com/jonkristian/hamm/releases/latest) and install with `sudo dpki -i hamm-{version}.deb`.
-2. Copy contents of `resources/hamm.service` to `/etc/systemd/system/hamm.service` and type `sudo systemctl enable hamm`
-3. Create A Long-Lived Access Token for hamm in Home Assistant under profile.
-4. Copy content of `resources/config.json` and `resources/cards.json` to `~/.config/hamm`
-5. Modify `config.json` with your token and url, and `cards.json` with your own config.
-6. Reboot
+<img src="./resources/hamm_preview.png" width="620" alt="The mirror showing time, weather, a camera, calendar, departures and plants">
 
-## Working with it
-The contents of the example `resources/config.json` is mandatory, language support is `en` or `nb` for now. Just start editing `cards.json`, and look below for options. 
+</div>
 
-PS: In most cases the app should auto-refresh, if not there could be a bug, if you know how to get som console logs from developer tools, I'd appreciate if you create a new ticket with the logs included.
+HAMM shows your [Home Assistant](https://home-assistant.io) entities as cards. You arrange them from a web panel at `/admin`, reachable from anything on your network.
 
-### Base Card Options (Mandatory for all  cards)
-| Option    |  Description |
-| -         |- |
-| component | There are several card components available for you. `DateTime`, `Weather`, `Calendar`, `Entities`, `Glance`, `Person` and `Plants`.
-| placement |  Where in the view the card should be placed, it will be placed following your cards.json structure. `upper-left`, `upper-right`, `middle-left`, `middle-right`. You can use `bottom` to stick the content to the bottom, it will line up items horizontally.
+It's a SvelteKit app with a small Node server that holds the Home Assistant connection and stores your layout in SQLite, wrapped in an Electron kiosk.
 
-### Card Types
-Basic structure of a card looks like this:
+## Cards
+
+`DateTime`, `Weather`, `Calendar`, `Entities`, `Person`, `Plants`, `Entur` (Norwegian public transport), and `Camera` for WebRTC streams.
+
+Entity states come over the Home Assistant WebSocket and update live. The access token stays on the server and is never sent to the browser.
+
+Layouts work in portrait or landscape. Colours are adjustable; mirror film varies in how much light it passes.
+
+## Requirements
+
+- A Raspberry Pi 4 or 5 running **64-bit Raspberry Pi OS, bookworm or newer**.
+- A Home Assistant instance and a long-lived access token.
+- A display.
+
+## Install
+
+1. Download the latest `hamm_*_arm64.deb` from
+   [Releases](https://github.com/jonkristian/hamm/releases/latest) and install it
+   with `apt`, which resolves dependencies (`dpkg -i` doesn't):
+   ```sh
+   sudo apt install ./hamm_*_arm64.deb
+   ```
+2. Start it with the desktop session:
+   ```sh
+   mkdir -p ~/.config/autostart
+   cp /usr/share/applications/hamm.desktop ~/.config/autostart/
+   ```
+   A systemd user service is included at `resources/hamm.service` as an
+   alternative.
+3. Reboot. HAMM starts fullscreen and serves on port 3000.
+
+## First run
+
+Open the panel:
+
 ```
-"weather":{
-  "component":"WeatherCard",
-  "placement":"upper-left",
-  "entity_id":"weather.home",
-  "show_forecast":true
-}
-```
-Cards with multiple entities are structured like this:
-```
-"overview": {
-  "component":"EntityCard",
-  "placement":"middle-left",
-  "entities": [
-    {
-      "entity_id":"light.office_downlights",
-      "title":"Office Downlights"
-    },
-    {
-      "entity_id":"binary_sensor.loft_sliding_door",
-      "icon":"mdi-door",
-      "state_true":"Open",
-      "state_false":"Closed"
-    }
-  ]
-},
+http://<pi-ip>:3000/admin
 ```
 
-| Component   | Entity/Entities          | Options                           | Description
-| -           |-                  |-                                           | -
-| `DateTime`  | `none`            | `show_seconds`(bool)                       | A clock w/wout seconds.
-| `Weather`   | `weather.*`       | `show_forecast`(bool)                      | Weather w/wout forecast.
-| `Calendar`  | `calendar.*` List | `days`(int), `color`, `show_time`(bool), `show_rating`(bool), `show_description`   | `days`=amount of days to show. `color`=hex format. `show_description`=two strings `all` or `next`
-| `Entities`  | `entities` List   |                                            | Shows a simple list with entities and their state.
-| `Glance`    | `entities` List   | `columns` (int)                            | Vertically arranged title/state in columns.
-| `Person`    | `person:.*`       |                                            | Basic person card with current location.
-| `Plants`    | `entities` List   | `display_brightness` (bool)                | Displays a list of plants with statuses.
-| `Entur`     | `entities`List    | `show_next`(bool), `human_readable`(bool)  | `show_next` includes next departure. `human_readable` displays time in human readable format below.
+Under **Settings**, enter your Home Assistant host, port, and access token
+(HA → your profile → Long-Lived Access Tokens). Save, and the mirror connects.
 
-### Bonus
-If you're using my [Media Tracker](https://github.com/jonkristian/mediatracker-ha) integration, the calendar also supports that.
+Then add rows and cards.
 
+## Further reading
 
-Hope you found this little project useful, please let me know if you like it and you're welcome to create a ticket if you feel something is missing or if you're having any issues.
+[**Things worth knowing**](docs/guide.md) covers camera streams and go2rtc, and
+controlling the mirror from Home Assistant automations.
 
-***
+---
+
 ⭐️ this repository if you found it useful ❤️
 
 <a href="https://www.buymeacoffee.com/jonkristian" target="_blank"><img src="https://bmc-cdn.nyc3.digitaloceanspaces.com/BMC-button-images/custom_images/white_img.png" alt="Buy Me A Coffee" style="height: auto !important;width: auto !important;" ></a>

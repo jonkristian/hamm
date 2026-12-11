@@ -1,8 +1,23 @@
-appId: com.electron.app
-productName: hamm
+appId: no.jonkristian.hamm
+productName: HAMM
+# Keep the app unpacked (no asar) so the in-process ESM server and the native
+# better-sqlite3 binary load without asar quirks.
+asar: false
+files:
+  - main.js
+  - server.js
+  - package.json
+  - build/**/*
+  - drizzle/**/*
+# Rebuild native modules (better-sqlite3) for Electron's ABI during packaging.
+npmRebuild: true
 linux:
   target:
     - deb
-  maintainer: electronjs.org
   category: Utility
-npmRebuild: false
+  executableName: hamm
+  icon: resources/icons
+  # Name the installed .desktop to match Electron's WM_CLASS / app_id so the
+  # desktop environment links the running kiosk window to its launcher entry.
+  # (Becomes the electron-builder default in v27; opting in early.)
+  syncDesktopName: true

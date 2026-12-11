@@ -1,31 +1,34 @@
-# Logs
-logs
-*.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-lerna-debug.log*
-
 node_modules
-dist
-dist-ssr
-dist-electron
-release
-*.local
 
-# Editor directories and files
-.vscode/.debug.env
-.idea
+# Output
+.output
+.vercel
+.netlify
+.wrangler
+/.svelte-kit
+/build
+/dist
+
+# OS
 .DS_Store
-*.suo
-*.ntvs*
-*.njsproj
-*.sln
-*.sw?
-*.tmp
+Thumbs.db
 
-# lockfile
-package-lock.json
-pnpm-lock.yaml
-yarn.lock
+# Env
+.env
+.env.*
+!.env.example
+!.env.test
+
+# Vite
+vite.config.js.timestamp-*
+vite.config.ts.timestamp-*
+# SQLite
+*.db
+*.db-shm
+*.db-wal
+
+# Local card config imported for testing (personal entity ids)
+/cards.json
+
+# Config pulled off the Pi — contains wifi credentials
+/pi-backup
