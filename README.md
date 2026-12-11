@@ -2,7 +2,7 @@
 
 <h1>
   <img src="./resources/logo.svg" height="30" align="top" alt="">
-  HAMM — Home Assistant Magic Mirror
+  HAMM (Home Assistant Magic Mirror)
 </h1>
 
 A magic mirror display for Home Assistant.
