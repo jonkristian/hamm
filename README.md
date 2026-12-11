@@ -5,8 +5,6 @@
   HAMM (Home Assistant Magic Mirror)
 </h1>
 
-A magic mirror display for Home Assistant.
-
 <img src="./resources/hamm_admin.png" width="820" alt="The control panel: rows of cards on the left, a live preview of the mirror on the right">
 
 </div>
